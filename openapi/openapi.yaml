@@ -39,6 +39,12 @@ components:
           type: string
         uploadURL:
           type: string
+    CreateFavoriteSphereRequest:
+      type: object
+      properties:
+        sphereId:
+          type: integer
+          format: int64
     CreateSphereRequest:
       type: object
       required:
@@ -62,6 +68,11 @@ components:
           type: string
         timestamp:
           $ref: "#/components/schemas/Instant"
+    GetSphereDataResponse:
+      type: object
+      properties:
+        sphereInfo:
+          $ref: "#/components/schemas/SphereInfoDTO"
     Instant:
       type: string
       format: date-time
@@ -73,7 +84,7 @@ components:
         spheres:
           type: array
           items:
-            $ref: "#/components/schemas/SphereListInfoDTO"
+            $ref: "#/components/schemas/SphereInfoDTO"
     LoginRequest:
       type: object
       required:
@@ -149,6 +160,12 @@ components:
       enum:
       - FILE
       - FOLDER
+    RemoveFavoriteSphereRequest:
+      type: object
+      properties:
+        sphereId:
+          type: integer
+          format: int64
     SignupRequest:
       type: object
       required:
@@ -169,7 +186,7 @@ components:
           minLength: 6
     SignupResponse:
       type: object
-    SphereListInfoDTO:
+    SphereInfoDTO:
       type: object
       properties:
         id:
@@ -180,6 +197,8 @@ components:
           format: int64
         name:
           type: string
+        isUserFavorite:
+          type: boolean
   securitySchemes:
     SecurityScheme:
       type: http
@@ -271,6 +290,53 @@ paths:
       summary: Signup User
       tags:
       - Authenthication Resource
+  /favorites:
+    delete:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RemoveFavoriteSphereRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {}
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      summary: Remove Favorite
+      tags:
+      - Favorite Resource
+      security:
+      - SecurityScheme: []
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFavoriteSphereRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {}
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+        "400":
+          description: Bad Request
+      summary: Add Favorite
+      tags:
+      - Favorite Resource
+      security:
+      - SecurityScheme: []
   /hello:
     get:
       responses:
@@ -426,6 +492,31 @@ paths:
         "400":
           description: Bad Request
       summary: Create Sphere
+      tags:
+      - Sphere Resource
+      security:
+      - SecurityScheme: []
+  /sphere/{sphereId}:
+    get:
+      parameters:
+      - name: sphereId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Sphere data retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetSphereDataResponse"
+        "401":
+          description: Not Authorized
+        "403":
+          description: Not Allowed
+      summary: Get Sphere Data
       tags:
       - Sphere Resource
       security:

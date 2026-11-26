@@ -10,16 +10,11 @@ import io.github.skybby15.allround.DTO.Node.NodeInfoResponse;
 import io.github.skybby15.allround.DTO.Node.Tree.NodeTreeDTO;
 import io.github.skybby15.allround.DTO.Node.Tree.NodeTreeResponse;
 import io.github.skybby15.allround.Exception.AddNode.AddNodeParentIdNotInSphereException;
-import io.github.skybby15.allround.Exception.AddNode.AddNodeSphereNotFoundException;
 import io.github.skybby15.allround.Exception.AddNode.AddNodeUserMissingSphereAccess;
-import io.github.skybby15.allround.Exception.AddNode.AddNodeUserNotFoundException;
 import io.github.skybby15.allround.Exception.ApiException;
-import io.github.skybby15.allround.Exception.DeleteNode.DeleteNodeNodeNotFoundException;
+import io.github.skybby15.allround.Exception.Common.ItemNotFoundException;
 import io.github.skybby15.allround.Exception.DeleteNode.DeleteNodeUserHasNoAccessToSphere;
-import io.github.skybby15.allround.Exception.DeleteNode.DeleteNodeUserNotFoundException;
-import io.github.skybby15.allround.Exception.GetNode.GetNodeDownloadUrlNodeNotFoundException;
 import io.github.skybby15.allround.Exception.GetNode.GetNodeDownloadUrlUserNoAccessToSphere;
-import io.github.skybby15.allround.Exception.GetNode.GetNodeDownloadUrlUserNotFoundException;
 import io.github.skybby15.allround.Model.Node;
 import io.github.skybby15.allround.Model.NodeType;
 import io.github.skybby15.allround.Model.Sphere;
@@ -27,6 +22,7 @@ import io.github.skybby15.allround.Model.User;
 import io.github.skybby15.allround.Repository.NodeRepository;
 import io.github.skybby15.allround.Repository.SphereRepository;
 import io.github.skybby15.allround.Repository.UserRepository;
+import io.github.skybby15.allround.Util.AuthenticationUtils;
 import io.github.skybby15.allround.Util.FirebaseStorageUtils;
 import io.github.skybby15.allround.Util.Mappers.NodeMapper;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -44,19 +40,18 @@ public class NodeService {
   @Inject SphereRepository sphereRepository;
   @Inject UserRepository userRepository;
   @Inject FirebaseStorageUtils firebaseUtils;
+  @Inject AuthenticationUtils authUtils;
 
   private record NodeToProcess(NodeAddDTO dto, Node parent) {}
 
   @Transactional
   public AddNodeResponse addNodes(AddNodeRequest request, Long userId) throws ApiException {
-    User user =
-        userRepository
-            .findByIdOptional(userId)
-            .orElseThrow(() -> new AddNodeUserNotFoundException());
+    User user = authUtils.findAuthenticatedUser(userId);
+
     Sphere sphere =
         sphereRepository
             .findByIdOptional(request.sphereId())
-            .orElseThrow(() -> new AddNodeSphereNotFoundException());
+            .orElseThrow(() -> new ItemNotFoundException("Sphere"));
 
     if (!user.getId().equals(sphere.getOwner().getId())) throw new AddNodeUserMissingSphereAccess();
 
@@ -125,11 +120,8 @@ public class NodeService {
     Node node =
         nodeRepository
             .findByIdOptional(nodeId)
-            .orElseThrow(() -> new GetNodeDownloadUrlNodeNotFoundException());
-    User user =
-        userRepository
-            .findByIdOptional(userId)
-            .orElseThrow(() -> new GetNodeDownloadUrlUserNotFoundException());
+            .orElseThrow(() -> new ItemNotFoundException("Node"));
+    User user = authUtils.findAuthenticatedUser(userId);
 
     if (!node.getSphere().getOwner().getId().equals(user.getId()))
       throw new GetNodeDownloadUrlUserNoAccessToSphere();
@@ -171,18 +163,14 @@ public class NodeService {
     Node node =
         nodeRepository
             .findByIdOptional(nodeId)
-            .orElseThrow(() -> new DeleteNodeNodeNotFoundException());
-    User user =
-        userRepository
-            .findByIdOptional(userId)
-            .orElseThrow(() -> new DeleteNodeUserNotFoundException()); 
+            .orElseThrow(() -> new ItemNotFoundException("Node"));
+    User user = authUtils.findAuthenticatedUser(userId);
 
     if (!node.getSphere().getOwner().getId().equals(user.getId()))
-      throw new DeleteNodeUserHasNoAccessToSphere(); 
+      throw new DeleteNodeUserHasNoAccessToSphere();
 
     List<String> subtree = nodeRepository.findSubtreePathsForDeletion(nodeId);
-    if(subtree.size() > 0)
-        firebaseUtils.deleteFiles(subtree);
+    if (subtree.size() > 0) firebaseUtils.deleteFiles(subtree);
 
     nodeRepository.delete(node);
 

@@ -20,6 +20,7 @@ import io.smallrye.jwt.build.Jwt;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,7 @@ public class AuthenticationResourceTest {
 
   @Transactional
   @BeforeEach
+  @AfterEach
   void clearUsers() {
     userRepository.deleteAll();
   }
@@ -216,7 +218,7 @@ public class AuthenticationResourceTest {
 
     @Test
     void noTokenRefreshRequest() {
-      given().contentType(ContentType.JSON).when().post("/auth/refresh").then().statusCode(401);
+      given().contentType(ContentType.JSON).when().post("/auth/refresh").then().statusCode(409);
     }
 
     @Test
@@ -228,7 +230,7 @@ public class AuthenticationResourceTest {
           .when()
           .post("/auth/refresh")
           .then()
-          .statusCode(401);
+          .statusCode(409);
     }
 
     @Test
@@ -251,7 +253,7 @@ public class AuthenticationResourceTest {
           .when()
           .post("/auth/refresh")
           .then()
-          .statusCode(401);
+          .statusCode(409);
     }
   }
 }

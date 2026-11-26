@@ -4,6 +4,7 @@ import io.github.skybby15.allround.DTO.Filters.SphereFilter;
 import io.github.skybby15.allround.DTO.Node.Tree.NodeTreeResponse;
 import io.github.skybby15.allround.DTO.Sphere.Create.CreateSphereRequest;
 import io.github.skybby15.allround.DTO.Sphere.Create.CreateSphereResponse;
+import io.github.skybby15.allround.DTO.Sphere.Get.GetSphereDataResponse;
 import io.github.skybby15.allround.DTO.Sphere.List.ListSphereResponse;
 import io.github.skybby15.allround.Service.NodeService;
 import io.github.skybby15.allround.Service.SphereService;
@@ -59,9 +60,29 @@ public class SphereResource {
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = ListSphereResponse.class)))
   public Response getSpheres(@QueryParam("ownerId") Long ownerId) {
+    Long userId = Long.valueOf(jwt.getSubject());
+
     SphereFilter filter = SphereFilter.builder().ownerId(ownerId).build();
 
-    ListSphereResponse response = sphereService.getSpheresFiltered(filter);
+    ListSphereResponse response = sphereService.getSpheresFiltered(filter, userId);
+
+    return Response.ok().entity(response).build();
+  }
+
+  @GET
+  @Path("/{sphereId}")
+  @Authenticated
+  @APIResponse(
+      responseCode = "200",
+      description = "Sphere data retrieved successfully",
+      content =
+          @Content(
+              mediaType = MediaType.APPLICATION_JSON,
+              schema = @Schema(implementation = GetSphereDataResponse.class)))
+  public Response getSphereData(@PathParam("sphereId") Long sphereId) {
+    Long userId = Long.valueOf(jwt.getSubject());
+
+    GetSphereDataResponse response = sphereService.getSphereData(sphereId, userId);
 
     return Response.ok().entity(response).build();
   }

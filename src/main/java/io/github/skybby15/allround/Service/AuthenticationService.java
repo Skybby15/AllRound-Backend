@@ -96,9 +96,9 @@ public class AuthenticationService {
     return checkUserTokenForType(refreshToken, "refresh");
   }
 
-  private User checkUserAccessToken(String accessToken) throws ApiException {
-    return checkUserTokenForType(accessToken, "access");
-  }
+  // private User checkUserAccessToken(String accessToken) throws ApiException {
+  //   return checkUserTokenForType(accessToken, "access");
+  // }
 
   private User checkUserTokenForType(String token, String type) throws ApiException {
     ApiException generalException = new RefreshInvalidTokenException();
