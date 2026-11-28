@@ -59,10 +59,17 @@ public class SphereResource {
           @Content(
               mediaType = MediaType.APPLICATION_JSON,
               schema = @Schema(implementation = ListSphereResponse.class)))
-  public Response getSpheres(@QueryParam("ownerId") Long ownerId) {
+  public Response getSpheres(@QueryParam("ownerId") Long ownerId, @QueryParam("favorites") Boolean favorites) {
     Long userId = Long.valueOf(jwt.getSubject());
 
-    SphereFilter filter = SphereFilter.builder().ownerId(ownerId).build();
+    if(favorites == null)
+      favorites = false;
+    SphereFilter filter = SphereFilter.builder()
+      .ownerId(ownerId)
+      .favorites(favorites)
+      .build();
+
+    System.out.println(favorites);
 
     ListSphereResponse response = sphereService.getSpheresFiltered(filter, userId);
 

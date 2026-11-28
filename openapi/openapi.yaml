@@ -450,6 +450,10 @@ paths:
   /sphere:
     get:
       parameters:
+      - name: favorites
+        in: query
+        schema:
+          type: boolean
       - name: ownerId
         in: query
         schema:

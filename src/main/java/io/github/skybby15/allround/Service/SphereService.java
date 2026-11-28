@@ -69,9 +69,10 @@ public class SphereService {
     return new GetSphereDataResponse(sphereInfoDTO);
   }
 
-  public ListSphereResponse getSpheresFiltered(SphereFilter filter, Long userId) {
+  public ListSphereResponse getSpheresFiltered(SphereFilter filter, Long userId) throws ApiException {
+    authUtils.findAuthenticatedUser(userId);
 
-    List<Sphere> spheres = sphereRepository.findByFilter(filter);
+    List<Sphere> spheres = sphereRepository.findByFilter(filter, userId);
 
     List<Long> sphereIds = spheres.stream().map(s -> s.getId()).toList();
 
